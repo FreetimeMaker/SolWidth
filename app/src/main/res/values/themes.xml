@@ -1,0 +1,4 @@
+<resources>
+
+    <style name="Theme.SolWidth" parent="Theme.MaterialComponents.Light" />
+</resources>
