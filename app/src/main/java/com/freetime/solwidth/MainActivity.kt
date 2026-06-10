@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Settings
@@ -71,12 +70,6 @@ fun MainContent(viewModel: MainViewModel) {
                         label = { Text("Dashboard") }
                     )
                     NavigationRailItem(
-                        selected = currentKey == SolWidthNavKey.Analytics,
-                        onClick = { if (currentKey != SolWidthNavKey.Analytics) backStack.add(SolWidthNavKey.Analytics) },
-                        icon = { Icon(Icons.Rounded.BarChart, contentDescription = "Analytics") },
-                        label = { Text("Analytics") }
-                    )
-                    NavigationRailItem(
                         selected = currentKey == SolWidthNavKey.Rewards,
                         onClick = { if (currentKey != SolWidthNavKey.Rewards) backStack.add(SolWidthNavKey.Rewards) },
                         icon = { Icon(Icons.Rounded.Payments, contentDescription = "Rewards") },
@@ -101,12 +94,6 @@ fun MainContent(viewModel: MainViewModel) {
                                 onClick = { if (currentKey != SolWidthNavKey.Dashboard) backStack.add(SolWidthNavKey.Dashboard) },
                                 icon = { Icon(Icons.Rounded.Dashboard, contentDescription = "Dashboard") },
                                 label = { Text("Dashboard") }
-                            )
-                            NavigationBarItem(
-                                selected = currentKey == SolWidthNavKey.Analytics,
-                                onClick = { if (currentKey != SolWidthNavKey.Analytics) backStack.add(SolWidthNavKey.Analytics) },
-                                icon = { Icon(Icons.Rounded.BarChart, contentDescription = "Analytics") },
-                                label = { Text("Analytics") }
                             )
                             NavigationBarItem(
                                 selected = currentKey == SolWidthNavKey.Rewards,
@@ -144,7 +131,6 @@ fun NavContent(backStack: NavBackStack<NavKey>, modifier: Modifier = Modifier, v
                     }) 
                 }
                 is SolWidthNavKey.Dashboard -> NavEntry<NavKey>(key) { DashboardScreen(viewModel) }
-                is SolWidthNavKey.Analytics -> NavEntry<NavKey>(key) { AnalyticsScreen(viewModel) }
                 is SolWidthNavKey.Rewards -> NavEntry<NavKey>(key) { RewardsScreen(viewModel) }
                 is SolWidthNavKey.Settings -> NavEntry<NavKey>(key) { SettingsScreen(viewModel) }
                 else -> NavEntry<NavKey>(key) { Text("Unknown") }

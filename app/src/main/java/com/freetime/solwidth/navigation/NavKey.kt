@@ -10,8 +10,6 @@ sealed class SolWidthNavKey : NavKey {
     @Serializable
     data object Dashboard : SolWidthNavKey()
     @Serializable
-    data object Analytics : SolWidthNavKey()
-    @Serializable
     data object Rewards : SolWidthNavKey()
     @Serializable
     data object Settings : SolWidthNavKey()

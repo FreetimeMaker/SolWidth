@@ -13,7 +13,7 @@ data class BandwidthUsage(
 @Serializable
 data class RewardTransaction(
     val id: String,
-    val amountSol: Double,
+    val amountSolWidth: Double,
     val timestamp: Long,
     val status: TransactionStatus
 )

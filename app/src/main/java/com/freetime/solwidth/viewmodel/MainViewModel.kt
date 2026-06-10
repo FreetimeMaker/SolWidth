@@ -4,16 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freetime.solwidth.data.prefs.PreferencesManager
 import com.freetime.solwidth.sharing.SharingManager
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-
-import com.freetime.solwidth.data.BandwidthUsage
 import com.freetime.solwidth.data.RewardTransaction
 import com.freetime.solwidth.data.TransactionStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class MainViewModel(
@@ -32,31 +27,12 @@ class MainViewModel(
 
     val isCurrentlySharing: StateFlow<Boolean> = sharingManager.isCurrentlySharing
 
-    // Real-time Analytics Flow
-    val bandwidthUsage: StateFlow<BandwidthUsage> = isCurrentlySharing
-        .flatMapLatest { sharing ->
-            if (sharing) {
-                flow {
-                    var totalShared = 0.0
-                    while (true) {
-                        val upload = Random.nextDouble(0.5, 15.0)
-                        val download = Random.nextDouble(0.1, 5.0)
-                        totalShared += (upload + download) / 60.0 // Simplified MB per second approx
-                        emit(BandwidthUsage(System.currentTimeMillis(), totalShared, upload, download))
-                        delay(1000)
-                    }
-                }
-            } else {
-                flowOf(BandwidthUsage(System.currentTimeMillis(), 0.0, 0.0, 0.0))
-            }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BandwidthUsage(System.currentTimeMillis(), 0.0, 0.0, 0.0))
-
     // Rewards Flow
     private val _rewardHistory = MutableStateFlow<List<RewardTransaction>>(emptyList())
     val rewardHistory: StateFlow<List<RewardTransaction>> = _rewardHistory.asStateFlow()
 
     val totalRewards: StateFlow<Double> = rewardHistory.map { history ->
-        history.filter { it.status == TransactionStatus.COMPLETED }.sumOf { it.amountSol }
+        history.filter { it.status == TransactionStatus.COMPLETED }.sumOf { it.amountSolWidth }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     init {

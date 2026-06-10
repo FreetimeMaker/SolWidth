@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +24,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -119,7 +116,7 @@ fun DonationScreen(onContinue: () -> Unit) {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "SOL_ADDR_PLACEHOLDER_XYZ123",
+                            text = "8xB5kxQMHr44czWYdNZTrwvho17SW23KEnAMxe7V85RR",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f)
                         )
@@ -178,7 +175,7 @@ fun DashboardScreen(viewModel: MainViewModel) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Share your idle internet and earn Solana rewards.",
+                text = "Share your idle internet and earn SolWidth rewards.",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -287,167 +284,6 @@ fun StatusCard(isCurrentlySharing: Boolean) {
     }
 }
 
-@Composable
-fun AnalyticsScreen(viewModel: MainViewModel) {
-    val usage by viewModel.bandwidthUsage.collectAsState()
-    val isSharing by viewModel.isCurrentlySharing.collectAsState()
-    val adaptiveInfo = currentWindowAdaptiveInfo()
-    val isExpanded = adaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Text(
-            text = "Live Analytics",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (isExpanded) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    SpeedGauge(
-                        uploadSpeed = usage.uploadSpeedMbps,
-                        downloadSpeed = usage.downloadSpeedMbps,
-                        isSharing = isSharing
-                    )
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    StatCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "Total Shared",
-                        value = String.format("%.2f MB", usage.dataUsedMb),
-                        icon = Icons.Rounded.CloudUpload
-                    )
-                    StatCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "Network Health",
-                        value = if (isSharing) "Excellent" else "Idle",
-                        icon = Icons.Rounded.HealthAndSafety,
-                        valueColor = if (isSharing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        } else {
-            SpeedGauge(
-                uploadSpeed = usage.uploadSpeedMbps,
-                downloadSpeed = usage.downloadSpeedMbps,
-                isSharing = isSharing
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatCard(
-                    modifier = Modifier.weight(1f),
-                    title = "Total Shared",
-                    value = String.format("%.2f MB", usage.dataUsedMb),
-                    icon = Icons.Rounded.CloudUpload
-                )
-                StatCard(
-                    modifier = Modifier.weight(1f),
-                    title = "Network Health",
-                    value = if (isSharing) "Excellent" else "Idle",
-                    icon = Icons.Rounded.HealthAndSafety,
-                    valueColor = if (isSharing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        Text(
-            text = "Throughput over time",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(240.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            // Mock graph visualization
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Icon(Icons.Rounded.Timeline, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
-                Text("Real-time graph coming soon", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-@Composable
-fun SpeedGauge(uploadSpeed: Double, downloadSpeed: Double, isSharing: Boolean) {
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-        val primaryColor = MaterialTheme.colorScheme.primary
-        
-        Canvas(modifier = Modifier.size(200.dp)) {
-            drawArc(
-                color = Color.LightGray.copy(alpha = 0.2f),
-                startAngle = 135f,
-                sweepAngle = 270f,
-                useCenter = false,
-                style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
-            )
-            
-            if (isSharing) {
-                drawArc(
-                    color = primaryColor,
-                    startAngle = 135f,
-                    sweepAngle = (uploadSpeed / 20.0 * 270f).toFloat().coerceAtMost(270f),
-                    useCenter = false,
-                    style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
-        }
-        
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = String.format("%.1f", uploadSpeed),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Black,
-                color = if (isSharing) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "Mbps Upload",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-fun StatCard(
-    modifier: Modifier = Modifier,
-    title: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface
-) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(text = title, style = MaterialTheme.typography.labelMedium)
-            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = valueColor)
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun RewardsScreen(viewModel: MainViewModel) {
@@ -526,14 +362,14 @@ fun TotalRewardsHeader(totalRewards: Double) {
                 Icon(Icons.Rounded.GeneratingTokens, contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = String.format("%.6f SOL", totalRewards),
+                    text = String.format("%.2f SolWidth", totalRewards),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "≈ $${String.format("%.2f", totalRewards * 145.0)} USD",
+                text = "Pre-Token Phase",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
             )
@@ -565,22 +401,22 @@ fun RewardDetailScreen(transaction: RewardTransaction, onBack: () -> Unit) {
         
         Spacer(modifier = Modifier.height(32.dp))
         
-        DetailItem(label = "Amount", value = "${String.format("%.6f", transaction.amountSol)} SOL")
+        DetailItem(label = "Amount", value = "${String.format("%.6f", transaction.amountSolWidth)} SolWidth")
         DetailItem(label = "Date", value = dateFormat.format(Date(transaction.timestamp)))
         DetailItem(label = "Status", value = transaction.status.name)
         DetailItem(label = "Transaction ID", value = transaction.id)
-        DetailItem(label = "Network", value = "Solana Mainnet-Beta")
+        DetailItem(label = "Network", value = "SolWidth Network")
         
         Spacer(modifier = Modifier.height(48.dp))
         
         Button(
-            onClick = { /* Open explorer */ },
+            onClick = { /* Open network info */ },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large
         ) {
-            Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+            Icon(Icons.Rounded.Info, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("View on Solscan")
+            Text("Network Information")
         }
     }
 }
@@ -599,7 +435,7 @@ fun RewardItem(transaction: RewardTransaction, onClick: () -> Unit) {
     val dateFormat = remember { SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault()) }
     
     ListItem(
-        headlineContent = { Text("+${String.format("%.6f", transaction.amountSol)} SOL") },
+        headlineContent = { Text("+${String.format("%.4f", transaction.amountSolWidth)} SolWidth") },
         supportingContent = { Text(dateFormat.format(Date(transaction.timestamp))) },
         leadingContent = {
             Surface(

@@ -1,14 +1,14 @@
 # SolWidth
 
-SolWidth is a decentralized bandwidth-sharing Android application that allows users to monetize their idle internet connection in exchange for Solana rewards. Built with Jetpack Compose and Material 3, it offers a modern, adaptive, and high-performance experience.
+SolWidth is a decentralized bandwidth-sharing Android application that allows users to monetize their idle internet connection in exchange for SolWidth rewards. Built with Jetpack Compose and Material 3, it offers a modern, adaptive, and high-performance experience.
 
 ## Features
 
 - **Bandwidth Monetization**: A simple toggle to start or stop sharing your idle bandwidth.
-- **Live Analytics**: Real-time throughput visualizations, including an upload speed gauge and data usage tracking.
-- **Solana Rewards Dashboard**: View your total SOL earnings and a detailed history of reward transactions.
+- **SolWidth Rewards Dashboard**: View your total SolWidth earnings and a detailed history of reward transactions.
 - **Adaptive UI**: Optimized for mobile phones, tablets, and foldables using Material 3 Adaptive components.
 - **Privacy & Control**: Granular settings for Wi-Fi only sharing and battery priority.
+- **Zero Analytics**: All tracking and analytics have been removed to prioritize user privacy.
 - **Full Edge-to-Edge**: Modern immersive display following Android's latest design guidelines.
 
 ## F-Droid & FOSS

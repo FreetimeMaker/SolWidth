@@ -1,11 +1,11 @@
-SolWidth is a decentralized bandwidth-sharing network that allows you to monetize your idle internet connection for Solana rewards.
+SolWidth is a decentralized bandwidth-sharing network that allows you to monetize your idle internet connection for SolWidth rewards.
 
 Key Features:
 - Bandwidth Sharing: Seamlessly share your unused internet bandwidth in the background and earn rewards.
-- Real-time Analytics: Monitor your data throughput, upload speeds, and network health with live visualizations and gauges.
-- Solana Rewards: Track your accumulated SOL earnings and view a detailed history of your reward transactions.
+- SolWidth Rewards: Track your accumulated SolWidth earnings and view a detailed history of your reward transactions.
 - Adaptive Material 3 Design: Enjoy a modern, vibrant interface that looks great on smartphones, tablets, and foldables.
 - Usage Controls: Customize your sharing preferences with options like Wi-Fi only sharing and battery priority to ensure your device performance is never compromised.
 - Open Source: SolWidth is fully open-source and respects your privacy.
+- No Tracking: We have removed all analytics to ensure a private and secure experience.
 
 Join the SolWidth community today and start earning while you help build a more decentralized web!
