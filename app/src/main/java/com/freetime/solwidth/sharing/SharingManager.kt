@@ -1,7 +1,10 @@
 package com.freetime.solwidth.sharing
 
 import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.util.Log
+import com.freetime.solwidth.data.db.RewardDao
 import com.freetime.solwidth.data.prefs.PreferencesManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +17,8 @@ import kotlinx.coroutines.launch
 
 class SharingManager(
     private val context: Context,
-    private val preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager,
+    private val rewardDao: RewardDao
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     
@@ -34,15 +38,20 @@ class SharingManager(
     }
 
     private fun startSharing() {
-        // Logic to start background bandwidth sharing
-        Log.d("SharingManager", "Starting bandwidth sharing...")
+        Log.d("SharingManager", "Starting bandwidth sharing service...")
+        val intent = Intent(context, BandwidthSharingService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(intent)
+        } else {
+            context.startService(intent)
+        }
         _isCurrentlySharing.value = true
-        // In a real app, this would start a Foreground Service
     }
 
     private fun stopSharing() {
-        // Logic to stop background bandwidth sharing
-        Log.d("SharingManager", "Stopping bandwidth sharing...")
+        Log.d("SharingManager", "Stopping bandwidth sharing service...")
+        val intent = Intent(context, BandwidthSharingService::class.java)
+        context.stopService(intent)
         _isCurrentlySharing.value = false
     }
 

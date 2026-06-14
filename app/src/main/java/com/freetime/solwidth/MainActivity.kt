@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                     factory = object : ViewModelProvider.Factory {
                         override fun <T : ViewModel> create(modelClass: Class<T>): T {
                             @Suppress("UNCHECKED_CAST")
-                            return MainViewModel(app.preferencesManager, app.sharingManager) as T
+                            return MainViewModel(app.preferencesManager, app.sharingManager, app.database.rewardDao()) as T
                         }
                     }
                 )
