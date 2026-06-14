@@ -289,6 +289,7 @@ fun StatusCard(isCurrentlySharing: Boolean) {
 fun RewardsScreen(viewModel: MainViewModel) {
     val totalRewards by viewModel.totalRewards.collectAsState()
     val rewardHistory by viewModel.rewardHistory.collectAsState()
+    val walletAddress by viewModel.walletAddress.collectAsState()
     val navigator = rememberListDetailPaneScaffoldNavigator<RewardTransaction>()
     val scope = rememberCoroutineScope()
 
@@ -297,10 +298,12 @@ fun RewardsScreen(viewModel: MainViewModel) {
         value = navigator.scaffoldValue,
         listPane = {
             Column(modifier = Modifier.fillMaxSize()) {
-                TotalRewardsHeader(totalRewards)
+                TotalRewardsHeader(totalRewards, walletAddress) {
+                    viewModel.withdrawRewards()
+                }
                 
                 Text(
-                    text = "Reward History",
+                    text = "Transaction History",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -342,7 +345,11 @@ fun RewardsScreen(viewModel: MainViewModel) {
 }
 
 @Composable
-fun TotalRewardsHeader(totalRewards: Double) {
+fun TotalRewardsHeader(
+    totalRewards: Double,
+    walletAddress: String,
+    onWithdraw: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -352,11 +359,11 @@ fun TotalRewardsHeader(totalRewards: Double) {
     ) {
         Column(
             modifier = Modifier
-                .padding(32.dp)
+                .padding(24.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Total Earnings", style = MaterialTheme.typography.titleMedium)
+            Text("Available Balance", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.GeneratingTokens, contentDescription = null, modifier = Modifier.size(32.dp))
@@ -367,12 +374,34 @@ fun TotalRewardsHeader(totalRewards: Double) {
                     fontWeight = FontWeight.Black
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Pre-Token Phase",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-            )
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            if (walletAddress.isEmpty()) {
+                Text(
+                    text = "Add a wallet address in settings to withdraw",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
+                )
+            } else {
+                Button(
+                    onClick = onWithdraw,
+                    enabled = totalRewards > 0,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Withdraw to Wallet")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Target: ${walletAddress.take(4)}...${walletAddress.takeLast(4)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                )
+            }
         }
     }
 }
@@ -380,7 +409,8 @@ fun TotalRewardsHeader(totalRewards: Double) {
 @Composable
 fun RewardDetailScreen(transaction: RewardTransaction, onBack: () -> Unit) {
     val dateFormat = remember { SimpleDateFormat("EEEE, MMMM dd, yyyy 'at' HH:mm", Locale.getDefault()) }
-    
+    val isWithdrawal = transaction.amountSolWidth < 0
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -394,7 +424,7 @@ fun RewardDetailScreen(transaction: RewardTransaction, onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(16.dp))
         
         Text(
-            text = "Transaction Details",
+            text = if (isWithdrawal) "Withdrawal Details" else "Reward Details",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -403,7 +433,7 @@ fun RewardDetailScreen(transaction: RewardTransaction, onBack: () -> Unit) {
         
         DetailItem(label = "Amount", value = "${String.format("%.6f", transaction.amountSolWidth)} SolWidth")
         DetailItem(label = "Date", value = dateFormat.format(Date(transaction.timestamp)))
-        DetailItem(label = "Status", value = transaction.status.name)
+        DetailItem(label = "Status", value = if (isWithdrawal) "SENT" else transaction.status.name)
         DetailItem(label = "Transaction ID", value = transaction.id)
         DetailItem(label = "Network", value = "SolWidth Network")
         
@@ -414,9 +444,9 @@ fun RewardDetailScreen(transaction: RewardTransaction, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large
         ) {
-            Icon(Icons.Rounded.Info, contentDescription = null)
+            Icon(if (isWithdrawal) Icons.Rounded.CheckCircle else Icons.Rounded.Info, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Network Information")
+            Text(if (isWithdrawal) "Transaction Confirmed" else "Network Information")
         }
     }
 }
@@ -433,28 +463,34 @@ fun DetailItem(label: String, value: String) {
 @Composable
 fun RewardItem(transaction: RewardTransaction, onClick: () -> Unit) {
     val dateFormat = remember { SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault()) }
+    val isWithdrawal = transaction.amountSolWidth < 0
     
     ListItem(
-        headlineContent = { Text("+${String.format("%.4f", transaction.amountSolWidth)} SolWidth") },
+        headlineContent = { 
+            Text(
+                text = (if (isWithdrawal) "" else "+") + String.format("%.4f", transaction.amountSolWidth) + " SolWidth",
+                color = if (isWithdrawal) MaterialTheme.colorScheme.error else Color.Unspecified
+            ) 
+        },
         supportingContent = { Text(dateFormat.format(Date(transaction.timestamp))) },
         leadingContent = {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer
+                color = if (isWithdrawal) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Icon(
-                    Icons.Rounded.Add,
+                    imageVector = if (isWithdrawal) Icons.Rounded.Upload else Icons.Rounded.Add,
                     contentDescription = null,
                     modifier = Modifier.padding(8.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    tint = if (isWithdrawal) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         },
         trailingContent = {
             Text(
-                text = transaction.status.name,
+                text = if (isWithdrawal) "SENT" else transaction.status.name,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = if (isWithdrawal) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
         },
         modifier = Modifier
@@ -470,6 +506,7 @@ fun RewardItem(transaction: RewardTransaction, onClick: () -> Unit) {
 fun SettingsScreen(viewModel: MainViewModel) {
     val isWifiOnly by viewModel.isWifiOnly.collectAsState()
     val isBatteryPriority by viewModel.isBatteryPriority.collectAsState()
+    val walletAddress by viewModel.walletAddress.collectAsState()
 
     Column(
         modifier = Modifier
@@ -502,20 +539,27 @@ fun SettingsScreen(viewModel: MainViewModel) {
         HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
         Text(
-            text = "Wallet Settings",
+            text = "Payout Settings",
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        ListItem(
-            headlineContent = { Text("Solana Wallet Address") },
-            supportingContent = { Text("Connect your wallet to receive rewards") },
-            leadingContent = { Icon(Icons.Rounded.Wallet, contentDescription = null) },
-            trailingContent = {
-                TextButton(onClick = { /* TODO */ }) {
-                    Text("Connect")
-                }
-            }
+        OutlinedTextField(
+            value = walletAddress,
+            onValueChange = { viewModel.setWalletAddress(it) },
+            label = { Text("Solana Wallet Address") },
+            placeholder = { Text("Enter your SPL-compatible address") },
+            modifier = Modifier.fillMaxWidth(),
+            leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
+            shape = MaterialTheme.shapes.large,
+            singleLine = true
+        )
+        
+        Text(
+            text = "All accumulated rewards will be sent to this address upon withdrawal.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp, start = 4.dp)
         )
     }
 }

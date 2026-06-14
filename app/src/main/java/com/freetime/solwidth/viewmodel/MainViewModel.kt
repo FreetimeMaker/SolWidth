@@ -27,12 +27,15 @@ class MainViewModel(
 
     val isCurrentlySharing: StateFlow<Boolean> = sharingManager.isCurrentlySharing
 
+    val walletAddress: StateFlow<String> = preferencesManager.walletAddress
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
     // Rewards Flow
     private val _rewardHistory = MutableStateFlow<List<RewardTransaction>>(emptyList())
     val rewardHistory: StateFlow<List<RewardTransaction>> = _rewardHistory.asStateFlow()
 
     val totalRewards: StateFlow<Double> = rewardHistory.map { history ->
-        history.filter { it.status == TransactionStatus.COMPLETED }.sumOf { it.amountSolWidth }
+        history.sumOf { it.amountSolWidth }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     init {
@@ -77,6 +80,30 @@ class MainViewModel(
     fun setBatteryPriority(enabled: Boolean) {
         viewModelScope.launch {
             preferencesManager.setBatteryPriority(enabled)
+        }
+    }
+
+    fun setWalletAddress(address: String) {
+        viewModelScope.launch {
+            preferencesManager.setWalletAddress(address)
+        }
+    }
+
+    fun withdrawRewards() {
+        val currentRewards = totalRewards.value
+        val address = walletAddress.value
+        
+        if (currentRewards > 0 && address.isNotEmpty()) {
+            viewModelScope.launch {
+                // Simulate sending to the wallet address
+                val withdrawalTransaction = RewardTransaction(
+                    id = "WDR-" + Random.nextInt(10000, 99999).toString(),
+                    amountSolWidth = -currentRewards,
+                    timestamp = System.currentTimeMillis(),
+                    status = TransactionStatus.COMPLETED
+                )
+                _rewardHistory.value = listOf(withdrawalTransaction) + _rewardHistory.value
+            }
         }
     }
 }
